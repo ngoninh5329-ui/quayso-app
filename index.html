@@ -97,7 +97,10 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 .result-icon{font-size:72px;margin-bottom:12px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
 .result-title{font-size:22px;font-weight:900;color:var(--gold);margin-bottom:6px}
 .result-prize{font-size:18px;color:var(--text);margin-bottom:4px}
-.result-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+.result-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.result-video{width:100%;border-radius:14px;overflow:hidden;margin-bottom:16px;background:#000;display:none}
+.result-video video{width:100%;display:block;border-radius:14px}
+.btn-download{background:linear-gradient(135deg,#27ae60,#1e8449);color:white}
 @keyframes popIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:999;display:none}
 .cf{position:absolute;width:8px;height:8px;border-radius:2px;animation:cfFall 3.5s ease-in forwards}
@@ -331,7 +334,11 @@ Chị Thảo&#9;0398851286&#9;11519000"></textarea>
     <div class="result-title" id="res-cust"></div>
     <div class="result-prize" id="res-prize"></div>
     <div class="result-sub" id="res-sub">Vui lòng đến quầy nhận thưởng</div>
-    <button class="btn btn-gold btn-block" onclick="closeResult()" style="margin-top:16px">🎁 Nhận thưởng</button>
+    <div class="result-video" id="res-video-wrap">
+      <video id="res-video" controls playsinline autoplay loop></video>
+    </div>
+    <button class="btn btn-download btn-block" id="btn-download-clip" onclick="downloadClip()" style="display:none;margin-bottom:8px">📥 Tải clip quay số về máy</button>
+    <button class="btn btn-gold btn-block" onclick="closeResult()">🎁 Nhận thưởng</button>
   </div>
 </div>
 
@@ -650,6 +657,7 @@ window.doSpin = async function() {
   spinning = true;
   document.getElementById('btn-spin').disabled = true;
   const canvas = document.getElementById('wheel-canvas');
+  startSpinRecording(canvas);
   canvas.style.transition = 'transform 3.5s cubic-bezier(.17,.67,.12,.99)';
   canvas.style.transform = `rotate(${finalRot}deg)`;
 
@@ -680,15 +688,34 @@ window.doSpin = async function() {
         ticketType:   (c.dayTickets||0) > 0 ? 'day' : 'quarter',
       })
     ]);
-    showResult(c, prize);
+    stopSpinRecording(c.name, prize.name).then(blob => {
+      showResult(c, prize, blob);
+    });
     launchConfetti();
   }, 3600);
 };
 
-function showResult(c, p) {
+function showResult(c, p, videoBlob) {
   document.getElementById('res-icon').textContent = p.emoji || '🎁';
   document.getElementById('res-cust').textContent = `🎉 ${c.name}`;
   document.getElementById('res-prize').textContent = p.name;
+  
+  const videoWrap = document.getElementById('res-video-wrap');
+  const videoEl   = document.getElementById('res-video');
+  const dlBtn     = document.getElementById('btn-download-clip');
+  
+  if (videoBlob && videoBlob.size > 1000) {
+    if (currentVideoBlob) URL.revokeObjectURL(currentVideoBlob._url);
+    const url = URL.createObjectURL(videoBlob);
+    videoBlob._url = url;
+    currentVideoBlob = videoBlob;
+    videoEl.src = url;
+    videoWrap.style.display = 'block';
+    dlBtn.style.display = 'flex';
+  } else {
+    videoWrap.style.display = 'none';
+    dlBtn.style.display = 'none';
+  }
   openModal('result-modal');
 }
 
@@ -696,7 +723,73 @@ window.closeResult = function() {
   closeModal('result-modal');
   document.getElementById('confetti').style.display='none';
   document.getElementById('confetti').innerHTML='';
+  const videoEl = document.getElementById('res-video');
+  videoEl.pause(); videoEl.src='';
 };
+
+window.downloadClip = function() {
+  if (!currentVideoBlob) return;
+  const a = document.createElement('a');
+  a.href = currentVideoBlob._url;
+  const name = document.getElementById('res-cust').textContent.replace('🎉 ','');
+  a.download = `quayso_${name}_${new Date().toLocaleDateString('vi').replace(/\//g,'-')}.webm`;
+  a.click();
+};
+
+function startSpinRecording(canvas) {
+  try {
+    recordedChunks = [];
+    const stream = canvas.captureStream(30);
+    const mimeType = ['video/webm;codecs=vp9','video/webm','video/mp4']
+      .find(t => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+    mediaRecorder = new MediaRecorder(stream, {mimeType, videoBitsPerSecond: 2500000});
+    mediaRecorder.ondataavailable = e => { if(e.data.size>0) recordedChunks.push(e.data); };
+    mediaRecorder.start(100);
+  } catch(e) { mediaRecorder = null; console.warn('Recording not supported:', e); }
+}
+
+function stopSpinRecording(customerName, prizeName) {
+  return new Promise(resolve => {
+    if (!mediaRecorder || mediaRecorder.state==='inactive') { resolve(null); return; }
+    
+    // Draw result overlay on wheel canvas for 2 seconds
+    const canvas = document.getElementById('wheel-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    roundRect(ctx, 20, 90, 220, 80, 12);
+    ctx.fill();
+    ctx.fillStyle = '#f4c430';
+    ctx.font = 'bold 13px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎉 ' + customerName, 130, 118);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    const prize = prizeName.length > 18 ? prizeName.slice(0,18)+'…' : prizeName;
+    ctx.fillText(prize, 130, 148);
+    ctx.restore();
+    
+    setTimeout(() => {
+      const mr = mediaRecorder; mediaRecorder = null;
+      mr.onstop = () => {
+        const blob = new Blob(recordedChunks, {type: mr.mimeType});
+        drawWheel(); // restore clean wheel
+        resolve(blob);
+      };
+      mr.stop();
+    }, 2000);
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
 
 // ============================================================
 // DAY TICKET
