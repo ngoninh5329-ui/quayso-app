@@ -542,10 +542,21 @@ function drawWheel() {
     ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(mid);
     ctx.translate(r * 0.65, 0); ctx.rotate(Math.PI/2);
-    ctx.fillStyle = 'white'; ctx.font = 'bold 11px Segoe UI,sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const label = (p.emoji||'') + ' ' + (p.name.length > 10 ? p.name.slice(0,10)+'…' : p.name);
-    ctx.fillText(label, 0, 0); ctx.restore();
+    if (p.image) {
+      try {
+        const img = new Image(); img.src = p.image;
+        if (img.complete) { ctx.drawImage(img,-14,-14,28,28); }
+      } catch(e) {}
+      ctx.fillStyle='white'; ctx.font='bold 9px Segoe UI,sans-serif';
+      const short = p.name.length>8?p.name.slice(0,8)+'…':p.name;
+      ctx.fillText(short, 0, 20);
+    } else {
+      ctx.fillStyle = 'white'; ctx.font = 'bold 11px Segoe UI,sans-serif';
+      const label = (p.emoji||'') + ' ' + (p.name.length > 10 ? p.name.slice(0,10)+'…' : p.name);
+      ctx.fillText(label, 0, 0);
+    }
+    ctx.restore();
     startA = endA;
   });
   ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI);
@@ -586,7 +597,7 @@ function updateCurrentCustomer() {
   if (!c) { currentCustomer=null; updateCurrentCustomer(); return; }
   info.style.display='block'; none.style.display='none';
   document.getElementById('cust-name').textContent = c.name;
-  document.getElementById('cust-meta').textContent = c.phone || '';
+  document.getElementById('cust-meta').textContent = 'Khách hàng thân thiết';
   const qt = Math.max(0,(c.quarterTickets||0)-(c.usedQuarter||0));
   const dt = c.dayTickets || 0;
   document.getElementById('tk-quarter').textContent = qt;
@@ -610,7 +621,7 @@ function renderPickList() {
     const tot = totalTickets(c);
     return `<div class="cust-card" onclick="selectCustomer('${c.id}')">
       <div class="av">${c.name[0]?.toUpperCase()||'?'}</div>
-      <div class="ci"><div class="cn">${c.name}</div><div class="cp">${c.phone||''}</div></div>
+      <div class="ci"><div class="cn">${c.name}</div></div>
       <div class="ct"><div class="tn ${tot===0?'zero':''}">${tot}</div><div class="tl">lượt</div></div>
     </div>`;
   }).join('');
@@ -761,7 +772,7 @@ function renderCustomers() {
     const qt  = Math.max(0,(c.quarterTickets||0)-(c.usedQuarter||0));
     return `<div class="cust-card" onclick="selectAndGoSpin('${c.id}')">
       <div class="av" style="background:${tot>0?'rgba(244,196,48,.2)':'rgba(255,255,255,.05)'}">${c.name[0]?.toUpperCase()||'?'}</div>
-      <div class="ci"><div class="cn">${c.name}</div><div class="cp">${c.phone||''} · Lượt quý: ${qt} · Lượt ngày: ${c.dayTickets||0}</div></div>
+      <div class="ci"><div class="cn">${c.name}</div><div class="cp">Lượt quý: ${qt} · Lượt ngày: ${c.dayTickets||0}</div></div>
       <div class="ct"><div class="tn ${tot===0?'zero':''}">${tot}</div><div class="tl">lượt còn</div></div>
     </div>`;
   }).join('');
@@ -793,7 +804,7 @@ function renderHistory() {
       <div class="hi-body">
         <div class="hi-name">${item.customerName}</div>
         <div class="hi-prize">${item.prizeName}</div>
-        <div class="hi-meta">${item.phone||''} · ${item.ticketType==='day'?'Lượt hóa đơn':'Lượt quý'}</div>
+        <div class="hi-meta">${item.ticketType==='day'?'Lượt hóa đơn ngày':'Lượt quý'}</div>
       </div>
       <div class="hi-time">${time}</div>
     </div>`;
@@ -925,7 +936,7 @@ window.showPoster = function() {
     </div>`).join('');
   const winnerRows = winners.length ? winners.map(w=>{
     const ph = (w.phone||'').replace(/(\d{3})\d+(\d{3})/,'$1***$2');
-    return `<div class="pw-row"><span>${w.prizeEmoji||'🎁'} ${w.customerName} (${ph})</span><span class="pw-prize">${w.prizeName}</span></div>`;
+    return `<div class="pw-row"><span>${w.prizeEmoji||'🎁'} ${w.customerName}</span><span class="pw-prize">${w.prizeName}</span></div>`;
   }).join('') : '<div style="text-align:center;opacity:.6;padding:10px;font-size:12px">Chưa có người trúng thưởng</div>';
   document.getElementById('poster-content').innerHTML = `
     <div class="poster-content">
