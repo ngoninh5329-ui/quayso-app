@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // App nội bộ — cho phép đọc/ghi toàn bộ
+    // Sau 30 ngày test mode tự hết hạn, cần vào Firebase Console gia hạn
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
