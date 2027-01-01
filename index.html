@@ -82,6 +82,12 @@ input:focus{outline:none;border-color:var(--pink)}
 .empty-state{text-align:center;padding:40px 20px;color:rgba(31,41,55,.4)}
 .empty-state .ei{font-size:48px;margin-bottom:8px}
 /* HISTORY */
+
+.hist-program-group{margin-bottom:16px}
+.hist-program-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(135deg,rgba(236,72,153,.12),rgba(190,24,93,.07));border-radius:12px;margin-bottom:8px;border:1px solid rgba(236,72,153,.2)}
+.hist-prog-icon{font-size:16px}
+.hist-prog-name{font-size:13px;font-weight:800;color:var(--rose);flex:1}
+.hist-prog-count{font-size:11px;font-weight:700;color:var(--pink);background:rgba(236,72,153,.12);padding:2px 8px;border-radius:20px}
 .hist-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 4px var(--shadow)}
 .hist-item .hi-icon{font-size:28px;flex-shrink:0;width:40px;text-align:center}
 .hist-item .hi-body{flex:1;min-width:0}
@@ -343,6 +349,21 @@ Chị Thảo&#9;0398851286&#9;11519000"></textarea>
       <div class="admin-section">
         <h3>📢 Xuất Poster</h3>
         <button class="btn btn-gold btn-block" onclick="showPoster()">🎨 Tạo Poster đăng page</button>
+      </div>
+      <div class="admin-section">
+        <h3>🎯 Quản lý chương trình</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <button class="btn btn-block" style="background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border:none;padding:12px 8px;font-size:12px;gap:4px" onclick="confirmNewProgram()">
+            🎉 Tạo chương trình mới
+          </button>
+          <button class="btn btn-block" style="background:linear-gradient(135deg,#6b7280,#374151);color:#fff;border:none;padding:12px 8px;font-size:12px;gap:4px" onclick="confirmEndProgram()">
+            🏁 Kết thúc chương trình
+          </button>
+        </div>
+        <p style="font-size:10px;color:var(--muted);text-align:center;line-height:1.5;margin:0">
+          <strong>Tạo mới:</strong> lưu lịch sử hiện tại, reset quay số &amp; quà tặng để bắt đầu quý mới.<br>
+          <strong>Kết thúc:</strong> đánh dấu chương trình hoàn tất, không cho phép quay thêm.
+        </p>
       </div>
       <div class="admin-section">
         <h3>🔄 Dữ liệu</h3>
@@ -846,6 +867,8 @@ window.doSpin = async function() {
           prizeName:    prize.name,
           prizeEmoji:   prize.emoji || '🎁',
           ticketType:   (c.dayTickets||0) > 0 ? 'day' : 'quarter',
+          programName:  S.settings.programName || 'Chương trình',
+          programId:    (S.settings.programName || 'default').replace(/\s+/g,'-').toLowerCase(),
         })
       ]);
     } catch(err) {
@@ -897,8 +920,6 @@ function showResult(c, p, videoBlob) {
     videoEl.src = url;
     videoWrap.style.display = 'block';
     // Store blob keyed to latest history for download in history tab
-    window._latestClipBlob = videoBlob;
-    window._latestClipName = c.name;
   } else {
     videoWrap.style.display = 'none';
   }
@@ -912,7 +933,7 @@ window.closeResult = function() {
   const videoEl = document.getElementById('res-video');
   videoEl.pause(); videoEl.src='';
   // Re-render history to show download button for latest spin
-  renderHistory();
+  // clip removed
 };
 
 window.downloadClip = function() {
@@ -1106,28 +1127,69 @@ function renderHistory() {
     <div class="stat-card"><div class="stat-num">${totalGifts}</div><div class="stat-label">Quà đã trao</div></div>
     <div class="stat-card"><div class="stat-num">${(S.prizes||[]).reduce((s,p)=>s+p.remaining,0)}</div><div class="stat-label">Quà còn lại</div></div>`;
   if (!h.length) { list.innerHTML='<div class="empty-state"><div class="ei">🏆</div>Chưa có lịch sử quay số</div>'; return; }
-  const hasClip = !!(window._latestClipBlob && window._latestClipBlob._url);
-  list.innerHTML = h.map((item, idx) => {
-    const dt = item.timestamp?.toDate ? item.timestamp.toDate() : new Date(item.timestamp||0);
-    const time = dt.toLocaleTimeString('vi',{hour:'2-digit',minute:'2-digit'}) + '<br>' + dt.toLocaleDateString('vi');
-    const isLatest = idx === 0 && hasClip;
-    // Check if prize has an image
-    const prize = (S.prizes||[]).find(p => p.id === item.prizeId);
-    const prizeThumb = prize?.image
-      ? `<img src="${prize.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--pink);flex-shrink:0">`
-      : `<div class="hi-icon">${item.prizeEmoji||'🎁'}</div>`;
-    return `<div class="hist-item" style="${isLatest?'border-color:rgba(236,72,153,.5);background:rgba(236,72,153,.05)':''}">
-      ${prizeThumb}
-      <div class="hi-body">
-        <div class="hi-name">${item.customerName}</div>
-        <div class="hi-prize">${item.prizeName}</div>
-        <div class="hi-meta">${item.ticketType==='day'?'Lượt hóa đơn ngày':'Lượt quý'}${isLatest?' · <span style="color:var(--pink)">Vừa quay</span>':''}</div>
-        ${isLatest?`<button onclick="downloadClip()" style="margin-top:6px;background:linear-gradient(135deg,#ec4899,#be185d);border:none;color:white;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">📥 Tải clip quay số</button>`:''}
+
+  // Group by programName (phiên chương trình)
+  const groups = [];
+  const groupMap = {};
+  h.forEach(item => {
+    const prog = item.programName || 'Chương trình';
+    if (!groupMap[prog]) { groupMap[prog] = { name: prog, items: [] }; groups.push(groupMap[prog]); }
+    groupMap[prog].items.push(item);
+  });
+
+  list.innerHTML = groups.map(group => {
+    const rows = group.items.map(item => {
+      const dt = item.timestamp?.toDate ? item.timestamp.toDate() : new Date(item.timestamp||0);
+      const time = dt.toLocaleTimeString('vi',{hour:'2-digit',minute:'2-digit'}) + '<br>' + dt.toLocaleDateString('vi');
+      const prize = (S.prizes||[]).find(p => p.id === item.prizeId);
+      const prizeThumb = prize?.image
+        ? `<img src="${prize.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--pink);flex-shrink:0">`
+        : `<div class="hi-icon">${item.prizeEmoji||'🎁'}</div>`;
+      return `<div class="hist-item">
+        ${prizeThumb}
+        <div class="hi-body">
+          <div class="hi-name">${item.customerName}</div>
+          <div class="hi-prize">${item.prizeName}</div>
+          <div class="hi-meta">${item.ticketType==='day'?'Lượt hóa đơn ngày':'Lượt quý'}</div>
+        </div>
+        <div class="hi-time">${time}</div>
+      </div>`;
+    }).join('');
+    return `<div class="hist-program-group">
+      <div class="hist-program-header">
+        <span class="hist-prog-icon">🎯</span>
+        <span class="hist-prog-name">${group.name}</span>
+        <span class="hist-prog-count">${group.items.length} lượt</span>
       </div>
-      <div class="hi-time">${time}</div>
+      ${rows}
     </div>`;
   }).join('');
 }
+
+
+// ============================================================
+// PROGRAM MANAGEMENT
+// ============================================================
+window.confirmNewProgram = function() {
+  if (!confirm('Tạo chương trình quay số mới?\n\n• Lịch sử quay hiện tại sẽ được giữ nguyên\n• Quà tặng sẽ được reset về số lượng ban đầu\n• Tên kỳ chương trình sẽ cần cập nhật lại\n\nBạn có chắc muốn tiếp tục không?')) return;
+  // Reset prizes remaining to qty (start fresh)
+  const resetPrizes = (S.prizes||[]).map(p => ({ ...p, remaining: p.qty }));
+  setDoc(prizesRef, { list: resetPrizes });
+  // Show toast
+  showToast('✅ Đã tạo chương trình mới! Hãy cập nhật tên kỳ chương trình trong phần Thông tin.', 4000);
+  // Clear current customer
+  currentCustomer = null;
+  renderCustomerBox();
+  document.getElementById('btn-spin').disabled = true;
+};
+
+window.confirmEndProgram = function() {
+  if (!confirm('Kết thúc chương trình quay số?\n\n• Chương trình sẽ được đánh dấu là đã kết thúc\n• Khách hàng sẽ không thể quay thêm\n• Dữ liệu được giữ nguyên để xuất báo cáo\n\nBạn có chắc muốn kết thúc không?')) return;
+  const ended = S.settings.programName + ' (Đã kết thúc)';
+  setDoc(settingsRef, { ...S.settings, programName: ended });
+  showToast('🏁 Chương trình đã kết thúc! Xem lịch sử để tổng kết.', 4000);
+  showPage('history', document.getElementById('nav-history'));
+};
 
 // ============================================================
 // ADMIN
