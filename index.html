@@ -481,7 +481,15 @@ async function init() {
 
     // Real-time listeners
     onSnapshot(settingsRef,  ss => { S.settings = ss.data() || {}; applySettings(); updateSyncStatus('connected'); });
-    onSnapshot(prizesRef,    ss => { S.prizes = ss.data()?.list || []; drawWheel(); renderPrizesStrip(); renderPrizeRows(); });
+    onSnapshot(prizesRef, ss => {
+      S.prizes = ss.data()?.list || [];
+      drawWheel();
+      renderPrizesStrip();
+      // Don't re-render prize form while user is typing in a field
+      const focused = document.activeElement;
+      const inPrizeForm = focused && document.getElementById('prize-rows')?.contains(focused);
+      if (!inPrizeForm) renderPrizeRows();
+    });
     onSnapshot(customersRef, ss => { S.customers = ss.data()?.list || []; updateCurrentCustomer(); renderCustomers(); });
     onSnapshot(metaRef,      ss => { S.usedInvoices = ss.data()?.usedInvoices || []; });
     onSnapshot(query(histCol, orderBy('timestamp','desc'), limit(200)), ss => {
@@ -491,14 +499,38 @@ async function init() {
 
     document.getElementById('loading-screen').classList.add('hide');
   } catch(e) {
-    document.getElementById('loading-text').textContent = '❌ Lỗi kết nối: ' + e.message;
+    const isPermErr = (e.code==='permission-denied'||(e.message||'').includes('permission'));
+    document.getElementById('loading-text').innerHTML = isPermErr
+      ? '🔒 Lỗi quyền Firebase!<br><small>Vào Firebase Console → Firestore → Rules → Publish lại không có ngày hết hạn</small>'
+      : '❌ Lỗi kết nối: ' + e.message;
     console.error(e);
   }
 }
 
 function updateSyncStatus(status) {
   const el = document.getElementById('sync-status');
-  if (el) el.textContent = status === 'connected' ? '✅ Đã kết nối Firebase — dữ liệu đồng bộ real-time' : '⚠️ Mất kết nối';
+  if (!el) return;
+  if (status === 'connected') {
+    el.innerHTML = '✅ Đã kết nối Firebase — dữ liệu đồng bộ real-time';
+  } else {
+    el.innerHTML = '⚠️ Mất kết nối Firebase';
+  }
+}
+
+// Firestore rules reminder shown in Admin
+function checkFirestoreRules() {
+  const el = document.getElementById('sync-status');
+  if (!el) return;
+  el.insertAdjacentHTML('afterend',
+    '<div id="rules-warning" style="display:none;background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.4);border-radius:8px;padding:10px;margin-top:8px;font-size:11px;color:#e67e22;line-height:1.6">' +
+    '🔒 <strong>Nếu không quay được hoặc không lưu được:</strong><br>' +
+    'Vào <strong>Firebase Console</strong> → <strong>Firestore Database</strong> → <strong>Rules</strong> → Thay nội dung bằng:<br>' +
+    '<code style="background:rgba(0,0,0,.3);padding:4px 8px;border-radius:4px;display:block;margin-top:6px">' +
+    'rules_version = \'2\';<br>service cloud.firestore {<br>&nbsp;&nbsp;match /databases/{database}/documents {<br>' +
+    '&nbsp;&nbsp;&nbsp;&nbsp;match /{document=**} {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>' +
+    '&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>}</code>' +
+    '<br>→ Nhấn <strong>Publish</strong> (không cần điều kiện ngày hết hạn)</div>'
+  );
 }
 
 // ============================================================
@@ -705,7 +737,15 @@ window.doSpin = async function() {
       ]);
     } catch(err) {
       console.error('Firestore write failed:', err);
-      showToast('⚠️ Lưu kết quả thất bại, kiểm tra kết nối mạng');
+      const isPermission = err.code === 'permission-denied' || (err.message||'').includes('permission');
+      const msg = isPermission
+        ? '🔒 Lỗi quyền Firebase! Vào Admin → xem hướng dẫn cập nhật Rules'
+        : '⚠️ Lỗi lưu dữ liệu: ' + (err.message||err.code||'Kiểm tra kết nối mạng');
+      showToast(msg, 5000);
+      if (isPermission) {
+        const w = document.getElementById('rules-warning');
+        if (w) w.style.display = 'block';
+      }
     }
     stopSpinRecording(c.name, prize.name).then(blob => {
       showResult(c, prize, blob);
@@ -929,6 +969,7 @@ function renderHistory() {
 // ============================================================
 function loadAdminForm() {
   const s = S.settings;
+  checkFirestoreRules();
   document.getElementById('set-shop').value     = s.shopName    || '';
   document.getElementById('set-prog').value     = s.programName || '';
   document.getElementById('set-spindate').value = s.spinDate    || '';
@@ -964,7 +1005,6 @@ function applySettings() {
 function renderPrizeRows() {
   const rows = document.getElementById('prize-rows');
   if (!rows) return;
-  const lbl = (text) => `<div style="font-size:10px;color:var(--muted);margin-bottom:2px">${text}</div>`;
   rows.innerHTML = (S.prizes||[]).map((p,i) => {
     const thumb = p.image
       ? `<img src="${p.image}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">`
@@ -1034,11 +1074,17 @@ window.uploadPrizeImage = function(i, input) {
   reader.readAsDataURL(file);
 };
 
+let prizeTimer = null;
 window.updatePrize = function(i, k, v) {
   if (!S.prizes[i]) return;
-  S.prizes[i][k] = v; setDoc(prizesRef, { list: S.prizes });
-  if (['name','emoji','color'].includes(k)) { drawWheel(); renderPrizesStrip(); }
+  S.prizes[i][k] = (k==='qty'||k==='remaining'||k==='prob') ? +v : v;
+  clearTimeout(prizeTimer);
+  prizeTimer = setTimeout(() => {
+    setDoc(prizesRef, { list: S.prizes });
+    if (['name','emoji','color'].includes(k)) { drawWheel(); renderPrizesStrip(); }
+  }, 600);
 };
+window.renderPrizeRows = function() { renderPrizeRows(); };
 window.removePrize = function(i) {
   S.prizes.splice(i,1); setDoc(prizesRef, { list: S.prizes }); renderPrizeRows();
 };
