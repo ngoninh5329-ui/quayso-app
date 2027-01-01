@@ -274,12 +274,28 @@ firebase deploy</pre>
       </div>
       <div class="admin-section">
         <h3>📊 Cập nhật Khách hàng</h3>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6">Dán dữ liệu từ file Excel (mỗi dòng: Tên | SĐT | Chi tiêu). Hệ thống tự tính lượt quay. Nếu SĐT trùng → cập nhật, không tạo mới.</p>
-        <div class="form-group">
-          <label>Dữ liệu khách hàng (tab hoặc dấu |)</label>
-          <textarea id="import-data" placeholder="Chị MY&#9;0968995117&#9;17080000
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6">
+          Import từ file Excel/CSV hoặc dán trực tiếp dữ liệu.<br>
+          Cột cần có: <strong>Tên khách · SĐT · Chi tiêu quý (VNĐ)</strong><br>
+          Hệ thống tự tính lượt quay. SĐT trùng → cập nhật, không tạo mới.
+        </p>
+        <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;margin-bottom:10px">
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px">📁 Cách 1: Tải file lên</div>
+          <label style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px dashed var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;font-size:13px;color:var(--muted)">
+            📂 Chọn file Excel (.xlsx) hoặc CSV
+            <input type="file" id="import-file" accept=".xlsx,.xls,.csv,.tsv,.txt" style="display:none" onchange="handleImportFile(this)">
+          </label>
+          <div id="import-file-status" style="font-size:11px;color:var(--muted);margin-top:6px;display:none"></div>
+          <div style="font-size:10px;color:var(--muted);margin-top:6px">💡 File Excel: lưu dạng CSV (UTF-8) trước khi tải lên. Hoặc dùng Google Sheets → Tải xuống → CSV.</div>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:12px;margin-bottom:10px">
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:8px">📋 Cách 2: Dán trực tiếp từ Excel</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Mở Excel → Chọn các dòng → Ctrl+C → Dán vào đây (Ctrl+V)</div>
+          <div class="form-group" style="margin:0">
+            <textarea id="import-data" style="height:90px" placeholder="Chị MY&#9;0968995117&#9;17080000
 C LỤA R101&#9;0968273433&#9;16129750
 Chị Thảo&#9;0398851286&#9;11519000"></textarea>
+          </div>
         </div>
         <button class="btn btn-primary btn-block" onclick="importCustomers()">📥 Import dữ liệu</button>
         <button class="btn btn-outline btn-block" onclick="confirmResetCustomers()">🗑️ Xóa toàn bộ khách & reset</button>
@@ -444,6 +460,7 @@ let S = { settings:{}, prizes:[], customers:[], history:[], usedInvoices:[] };
 let currentCustomer = null, spinning = false, totalWheelRot = 0;
 let pinCallback = null, pinInput = '';
 let saveTimer = null;
+let mediaRecorder = null, recordedChunks = [], currentVideoBlob = null;
 
 // ============================================================
 // INIT
@@ -663,7 +680,6 @@ window.doSpin = async function() {
 
   setTimeout(async () => {
     spinning = false;
-    // Update customer tickets
     const updatedCustomers = S.customers.map(cu => {
       if (cu.id !== currentCustomer) return cu;
       const updated = { ...cu };
@@ -671,27 +687,31 @@ window.doSpin = async function() {
       else updated.usedQuarter = (updated.usedQuarter||0) + 1;
       return updated;
     });
-    // Update prize remaining
     const updatedPrizes = S.prizes.map(p => p.id === prize.id ? {...p, remaining: Math.max(0,p.remaining-1)} : p);
-    // Save to Firestore
-    await Promise.all([
-      setDoc(customersRef, { list: updatedCustomers }),
-      setDoc(prizesRef,    { list: updatedPrizes }),
-      addDoc(histCol, {
-        timestamp:    Timestamp.now(),
-        customerId:   currentCustomer,
-        customerName: c.name,
-        phone:        c.phone || '',
-        prizeId:      prize.id,
-        prizeName:    prize.name,
-        prizeEmoji:   prize.emoji || '🎁',
-        ticketType:   (c.dayTickets||0) > 0 ? 'day' : 'quarter',
-      })
-    ]);
+    try {
+      await Promise.all([
+        setDoc(customersRef, { list: updatedCustomers }),
+        setDoc(prizesRef,    { list: updatedPrizes }),
+        addDoc(histCol, {
+          timestamp:    Timestamp.now(),
+          customerId:   currentCustomer,
+          customerName: c.name,
+          phone:        c.phone || '',
+          prizeId:      prize.id,
+          prizeName:    prize.name,
+          prizeEmoji:   prize.emoji || '🎁',
+          ticketType:   (c.dayTickets||0) > 0 ? 'day' : 'quarter',
+        })
+      ]);
+    } catch(err) {
+      console.error('Firestore write failed:', err);
+      showToast('⚠️ Lưu kết quả thất bại, kiểm tra kết nối mạng');
+    }
     stopSpinRecording(c.name, prize.name).then(blob => {
       showResult(c, prize, blob);
     });
     launchConfetti();
+    updateCurrentCustomer();
   }, 3600);
 };
 
@@ -944,28 +964,80 @@ function applySettings() {
 function renderPrizeRows() {
   const rows = document.getElementById('prize-rows');
   if (!rows) return;
-  rows.innerHTML = (S.prizes||[]).map((p,i) => `
-    <div class="prize-row">
-      <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
-        <div style="display:flex;gap:6px">
-          <input value="${p.emoji||''}" placeholder="Emoji" style="width:52px" oninput="updatePrize(${i},'emoji',this.value)">
-          <input value="${p.name}" placeholder="Tên quà" style="flex:1" oninput="updatePrize(${i},'name',this.value)">
+  const lbl = (text) => `<div style="font-size:10px;color:var(--muted);margin-bottom:2px">${text}</div>`;
+  rows.innerHTML = (S.prizes||[]).map((p,i) => {
+    const thumb = p.image
+      ? `<img src="${p.image}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">`
+      : `<div style="width:44px;height:44px;border-radius:8px;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${p.emoji||'🎁'}</div>`;
+    return `<div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--border)">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        ${thumb}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;color:var(--gold)">${p.name||'Quà tặng'}</div>
+          <div style="font-size:11px;color:var(--muted)">SL ban đầu: ${p.qty} · Còn lại: ${p.remaining} · Tỷ lệ: ${p.prob}%</div>
         </div>
-        <div style="display:flex;gap:6px">
-          <input type="number" value="${p.qty}"       placeholder="SL"   style="flex:1" oninput="updatePrize(${i},'qty',+this.value)"       title="Số lượng">
-          <input type="number" value="${p.remaining}" placeholder="Còn"  style="flex:1" oninput="updatePrize(${i},'remaining',+this.value)"  title="Còn lại">
-          <input type="number" value="${p.prob}"      placeholder="%"    style="flex:1" oninput="updatePrize(${i},'prob',+this.value)"       title="Tỷ lệ %">
-          <input value="${p.color||'#555'}"           type="color"       style="width:40px;padding:2px" oninput="updatePrize(${i},'color',this.value)">
+        <button onclick="removePrize(${i})" style="background:rgba(192,57,43,.2);border:none;color:#e74c3c;padding:6px 10px;border-radius:8px;cursor:pointer;flex-shrink:0" title="Xóa quà này">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">🏷️ Tên quà tặng *</div>
+          <input value="${p.name}" placeholder="VD: Voucher 200K" style="width:100%" oninput="updatePrize(${i},'name',this.value)"></div>
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">😊 Emoji biểu tượng</div>
+          <input value="${p.emoji||''}" placeholder="VD: 🎁" style="width:100%" oninput="updatePrize(${i},'emoji',this.value)"></div>
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">📦 Tổng số quà có</div>
+          <input type="number" min="0" value="${p.qty}" placeholder="VD: 10" style="width:100%" oninput="updatePrize(${i},'qty',+this.value)"></div>
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">✅ Số quà còn lại</div>
+          <input type="number" min="0" value="${p.remaining}" placeholder="VD: 10" style="width:100%" oninput="updatePrize(${i},'remaining',+this.value)"></div>
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">🎯 Tỷ lệ trúng (%) *</div>
+          <input type="number" min="0" max="100" value="${p.prob}" placeholder="VD: 20" style="width:100%" oninput="updatePrize(${i},'prob',+this.value)">
+          <div style="font-size:9px;color:var(--muted);margin-top:2px">Tổng tất cả quà phải = 100%</div></div>
+        <div><div style="font-size:10px;color:var(--muted);margin-bottom:3px">🎨 Màu ô vòng quay</div>
+          <input type="color" value="${p.color||'#555555'}" style="width:100%;height:34px;padding:2px;cursor:pointer;border-radius:6px" oninput="updatePrize(${i},'color',this.value)"></div>
+      </div>
+      <div style="margin-top:8px">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px">📷 Hình ảnh quà (tùy chọn)</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="flex:1;background:rgba(255,255,255,.07);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0">
+            📂 Chọn ảnh từ máy (JPG/PNG)
+            <input type="file" accept="image/*" style="display:none" onchange="uploadPrizeImage(${i},this)">
+          </label>
+          ${p.image ? `<button onclick="updatePrize(${i},'image','');renderPrizeRows()" style="background:rgba(192,57,43,.15);border:1px solid rgba(231,76,60,.3);color:#e74c3c;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:11px;white-space:nowrap">Xóa ảnh</button>` : ''}
         </div>
       </div>
-      <button onclick="removePrize(${i})" style="background:rgba(192,57,43,.2);border:none;color:#e74c3c;padding:6px 10px;border-radius:8px;cursor:pointer;margin-left:6px;flex-shrink:0">×</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   const total = (S.prizes||[]).reduce((s,p)=>s+p.prob,0);
-  rows.insertAdjacentHTML('beforeend', `<div style="text-align:right;font-size:11px;margin-top:8px;color:${Math.abs(total-100)<0.1?'#2ecc71':'#e74c3c'}">Tổng: ${total}% ${Math.abs(total-100)<0.1?'✅':'⚠️ phải = 100%'}</div>`);
+  const ok = Math.abs(total-100) < 0.1;
+  rows.insertAdjacentHTML('beforeend', `
+    <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:10px;text-align:right">
+      <span style="color:var(--muted);font-size:12px">Tổng tỷ lệ: </span>
+      <strong style="font-size:14px;color:${ok?'#2ecc71':'#e74c3c'}">${total}% ${ok?'✅':'⚠️ phải bằng 100%'}</strong>
+    </div>`);
 }
 
+window.uploadPrizeImage = function(i, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const max = 300; let w = img.width, h = img.height;
+      if (w > max || h > max) { if (w > h) { h = Math.round(h*max/w); w = max; } else { w = Math.round(w*max/h); h = max; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      S.prizes[i].image = canvas.toDataURL('image/jpeg', 0.8);
+      setDoc(prizesRef, { list: S.prizes });
+      renderPrizeRows(); showToast('✅ Đã tải ảnh lên!');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
 window.updatePrize = function(i, k, v) {
+  if (!S.prizes[i]) return;
   S.prizes[i][k] = v; setDoc(prizesRef, { list: S.prizes });
+  if (['name','emoji','color'].includes(k)) { drawWheel(); renderPrizesStrip(); }
 };
 window.removePrize = function(i) {
   S.prizes.splice(i,1); setDoc(prizesRef, { list: S.prizes }); renderPrizeRows();
@@ -973,6 +1045,28 @@ window.removePrize = function(i) {
 window.addPrizeRow = function() {
   S.prizes.push({id:'p'+Date.now(),name:'Quà mới',emoji:'🎁',qty:5,remaining:5,prob:10,color:'#555'});
   setDoc(prizesRef, { list: S.prizes }); renderPrizeRows();
+};
+
+window.handleImportFile = function(input) {
+  const file = input.files[0]; if (!file) return;
+  const status = document.getElementById('import-file-status');
+  status.style.display = 'block';
+  status.textContent = '⏳ Đang đọc file...';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let text = e.target.result;
+    // Detect encoding - try UTF-8, fallback shown in status
+    document.getElementById('import-data').value = text;
+    const lines = text.split('\n').filter(l=>l.trim()).length;
+    status.textContent = `✅ Đã đọc ${lines} dòng — nhấn "Import dữ liệu" để lưu`;
+    status.style.color = '#2ecc71';
+  };
+  reader.onerror = function() {
+    status.textContent = '❌ Không đọc được file. Thử lưu lại dạng CSV (UTF-8) từ Excel.';
+    status.style.color = '#e74c3c';
+  };
+  // Try UTF-8 first; CSV files from Vietnamese Excel often need this
+  reader.readAsText(file, 'UTF-8');
 };
 
 window.importCustomers = async function() {
