@@ -27,15 +27,15 @@ html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-seri
 .sb-mascot img{width:140px;object-fit:contain;margin-bottom:0px;drop-shadow:none}
 /* spin page columns */
 #page-spin.active{flex-direction:row;justify-content:center;align-items:stretch;overflow-y:auto}
-#wheel-col{width:340px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;gap:14px;border-right:1.5px solid var(--border);background:linear-gradient(160deg,#fff0f6 0%,#fde8f2 100%)}
-#info-col{width:480px;flex-shrink:0;display:flex;flex-direction:column;padding:24px 28px;gap:14px;overflow-y:auto}
+#wheel-col{width:380px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;gap:16px;border-right:1.5px solid var(--border);background:linear-gradient(160deg,#fff0f6 0%,#fde8f2 100%)}
+#info-col{width:460px;flex-shrink:0;display:flex;flex-direction:column;padding:24px 28px;gap:14px;overflow-y:auto}
 .spin-page-title{font-size:13px;font-weight:900;color:var(--rose);display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1.5px solid var(--border);text-transform:uppercase;letter-spacing:.5px}
 #spin-prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .spin-prize-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px var(--shadow);transition:transform .2s}.spin-prize-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(236,72,153,.12)}
-.spc-icon{font-size:20px;flex-shrink:0}
-.spc-img{width:32px;height:32px;object-fit:cover;border-radius:8px;flex-shrink:0;border:2px solid var(--border)}
+.spc-icon{font-size:28px;flex-shrink:0;width:42px;text-align:center}
+.spc-img{width:42px;height:42px;object-fit:cover;border-radius:10px;flex-shrink:0;border:2px solid var(--border);box-shadow:0 2px 6px rgba(236,72,153,.15)}
 .spc-info{}
-.spc-name{font-size:11px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.spc-name{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
 .spc-remain{font-size:10px;color:var(--rose);font-weight:700;margin-top:1px}
 #prizes-strip{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0;flex-shrink:0}
 #prizes-strip::-webkit-scrollbar{display:none}
@@ -45,16 +45,16 @@ html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-seri
 /* wheel-wrap deprecated, using #wheel-col */
 #wheel-outer{position:relative;display:inline-block}
 #wheel-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--pink);filter:drop-shadow(0 2px 6px rgba(236,72,153,.6));z-index:10}
-#wheel-canvas{border-radius:50%;box-shadow:0 0 30px rgba(236,72,153,.35),0 0 60px rgba(236,72,153,.15);display:block}
+#wheel-canvas{border-radius:50%;box-shadow:0 0 40px rgba(236,72,153,.45),0 0 80px rgba(236,72,153,.2),0 8px 30px rgba(0,0,0,.08);display:block}
 #cust-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:0 2px 8px var(--shadow)}
 #cust-none{color:var(--muted);font-size:14px;text-align:center;padding:20px 0}
 #cust-info{display:none}
-#cust-name{font-size:16px;font-weight:800;color:var(--rose)}
-#cust-meta{font-size:12px;color:var(--muted);margin-top:2px}
+#cust-name{font-size:20px;font-weight:900;color:var(--rose)}
+#cust-meta{font-size:13px;color:var(--muted);margin-top:3px}
 #cust-tickets{margin-top:8px;display:flex;gap:8px}
-.ticket-pill{flex:1;background:linear-gradient(135deg,rgba(236,72,153,.1),rgba(190,24,93,.05));border:1px solid rgba(236,72,153,.25);border-radius:10px;padding:7px;text-align:center;box-shadow:0 1px 3px rgba(236,72,153,.1)}
-.ticket-pill .t-num{font-size:26px;font-weight:900;color:var(--pink);line-height:1}
-.ticket-pill .t-label{font-size:9px;color:var(--muted);margin-top:1px}
+.ticket-pill{flex:1;background:linear-gradient(135deg,rgba(236,72,153,.1),rgba(190,24,93,.05));border:1.5px solid rgba(236,72,153,.3);border-radius:12px;padding:10px 8px;text-align:center;box-shadow:0 2px 6px rgba(236,72,153,.1)}
+.ticket-pill .t-num{font-size:30px;font-weight:900;color:var(--pink);line-height:1}
+.ticket-pill .t-label{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600}
 #spin-btns{display:flex;gap:8px}
 /* CUSTOMERS */
 .page-inner{padding:16px;overflow-y:auto;height:100%}
@@ -243,7 +243,7 @@ firebase deploy</pre>
     <div id="wheel-col">
       <div id="wheel-outer">
         <div id="wheel-ptr"></div>
-        <canvas id="wheel-canvas" width="280" height="280"></canvas>
+        <canvas id="wheel-canvas" width="300" height="300"></canvas>
       </div>
       <div id="spin-btns">
         <button class="btn btn-outline" id="btn-pick-cust" onclick="openPickCustomer()">👤 Chọn KH</button>
@@ -964,7 +964,7 @@ window.confirmDayTicket = async function() {
 function renderPrizesStrip() {
   document.getElementById('prizes-strip').innerHTML = (S.prizes||[]).map(p => {
     const icon = p.image
-      ? `<img src="${p.image}" style="width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:middle">`
+      ? `<img src="${p.image}" style="width:22px;height:22px;object-fit:cover;border-radius:5px;vertical-align:middle;border:1px solid rgba(236,72,153,.2)">`
       : (p.emoji||'🎁');
     // Only show name on public view (no qty)
     const empty = p.remaining === 0;
@@ -1252,16 +1252,15 @@ window.confirmResetAll = async function() {
 window.showPoster = function() {
   const h = S.history || [];
   const winners = h.slice(0,8);
+  // Prize grid: CHỈ hiện tên + ảnh, ẨN số lượng còn lại
   const prizesGrid = (S.prizes||[]).map(p=>`
     <div class="poster-prize-box">
       ${p.image
-        ? `<img src="${p.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;margin-bottom:3px">`
+        ? `<img src="${p.image}" style="width:48px;height:48px;object-fit:cover;border-radius:10px;margin-bottom:4px;border:2px solid rgba(255,255,255,.4)">`
         : `<div class="pp-icon">${p.emoji||'🎁'}</div>`}
       <div class="pp-name">${p.name}</div>
-      <div class="pp-left">Còn: ${p.remaining}/${p.qty}</div>
     </div>`).join('');
   const winnerRows = winners.length ? winners.map(w=>{
-    const ph = (w.phone||'').replace(/(\d{3})\d+(\d{3})/,'$1***$2');
     return `<div class="pw-row"><span>${w.prizeEmoji||'🎁'} ${w.customerName}</span><span class="pw-prize">${w.prizeName}</span></div>`;
   }).join('') : '<div style="text-align:center;opacity:.6;padding:10px;font-size:12px">Chưa có người trúng thưởng</div>';
   document.getElementById('poster-content').innerHTML = `
@@ -1272,7 +1271,7 @@ window.showPoster = function() {
       <div class="poster-prog">🌸 ${S.settings.programName||''} 🌸</div>
       <div class="poster-divider"></div>
       ${winners.length?`<div class="poster-winners"><h4>🏆 Danh sách trúng thưởng</h4>${winnerRows}</div>`:''}
-      <div class="poster-fund-title">🎁 Quỹ quà hiện tại</div>
+      <div class="poster-fund-title">🎁 Cơ cấu giải thưởng</div>
       <div class="poster-prizes-grid">${prizesGrid}</div>
       <div class="poster-footer">📍 Nhận quà tại shop · ${S.settings.shopName||''}<br>${S.settings.programName||''}</div>
     </div>`;
