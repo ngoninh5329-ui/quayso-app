@@ -6,41 +6,41 @@
 <title>Quay Số Trúng Thưởng</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-:root{--red:#c0392b;--gold:#f4c430;--dark:#0d0d1f;--dark2:#16163a;--card:#1e1e45;--cardl:#252560;--text:#fff;--muted:rgba(255,255,255,.55);--green:#2ecc71;--blue:#3498db;--border:rgba(255,255,255,.12)}
+:root{--red:#e11d48;--gold:#f472b6;--dark:#120810;--dark2:#1e0f1a;--card:#2a1422;--cardl:#3d1e35;--text:#fff;--muted:rgba(255,255,255,.58);--green:#4ade80;--blue:#60a5fa;--border:rgba(244,114,182,.22);--pink:#ec4899;--rose:#be185d}
 html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--text)}
 #app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
 .page{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:72px}
 .page.active{display:flex;flex-direction:column}
-#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#111128;border-top:1px solid var(--border);z-index:200;padding:0 4px 2px}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:#1a0a16;border-top:1px solid var(--border);z-index:200;padding:0 4px 2px}
 .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.3px;gap:3px;transition:color .2s}
 .nav-btn .ic{font-size:22px;line-height:1}
-.nav-btn.active{color:var(--gold)}
+.nav-btn.active{color:var(--pink)}
 /* SPIN */
-#spin-header{background:linear-gradient(180deg,var(--dark2),var(--dark));padding:14px 16px 10px;text-align:center;flex-shrink:0}
+#spin-header{background:linear-gradient(160deg,#3d0a2e 0%,#1e0f1a 60%,#120810 100%);padding:14px 16px 10px;text-align:center;flex-shrink:0;border-bottom:1px solid var(--border)}
 #spin-header h1{font-size:14px;font-weight:900;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
 #spin-header p{font-size:11px;color:var(--muted);margin-top:2px}
 #prizes-strip{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
 #prizes-strip::-webkit-scrollbar{display:none}
 .prize-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px}
-.prize-chip .qty{background:var(--gold);color:#111;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:800}
+.prize-chip .qty{background:var(--pink);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:800}
 .prize-chip .qty.empty{background:#555;color:#999}
 #wheel-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 16px;min-height:280px}
 #wheel-outer{position:relative;display:inline-block}
-#wheel-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--gold);filter:drop-shadow(0 2px 6px rgba(244,196,48,.6));z-index:10}
-#wheel-canvas{border-radius:50%;box-shadow:0 0 30px rgba(244,196,48,.25),0 0 60px rgba(244,196,48,.1);display:block}
+#wheel-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--pink);filter:drop-shadow(0 2px 6px rgba(236,72,153,.6));z-index:10}
+#wheel-canvas{border-radius:50%;box-shadow:0 0 30px rgba(236,72,153,.35),0 0 60px rgba(236,72,153,.15);display:block}
 #cust-box{margin:8px 14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
 #cust-none{color:var(--muted);font-size:13px;text-align:center;padding:4px 0}
 #cust-info{display:none}
 #cust-name{font-size:16px;font-weight:800;color:var(--gold)}
 #cust-meta{font-size:12px;color:var(--muted);margin-top:2px}
 #cust-tickets{margin-top:8px;display:flex;gap:8px}
-.ticket-pill{flex:1;background:rgba(244,196,48,.12);border:1px solid rgba(244,196,48,.3);border-radius:10px;padding:7px;text-align:center}
-.ticket-pill .t-num{font-size:22px;font-weight:900;color:var(--gold);line-height:1}
+.ticket-pill{flex:1;background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.3);border-radius:10px;padding:7px;text-align:center}
+.ticket-pill .t-num{font-size:22px;font-weight:900;color:var(--pink);line-height:1}
 .ticket-pill .t-label{font-size:10px;color:var(--muted);margin-top:1px}
 #spin-btns{display:flex;gap:10px;margin:8px 14px 4px}
 /* CUSTOMERS */
 .page-inner{padding:16px}
-.page-title{font-size:16px;font-weight:800;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.page-title{font-size:16px;font-weight:800;color:var(--pink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .search-box{position:relative;margin-bottom:12px}
 .search-box input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 14px 11px 40px;color:var(--text);font-size:14px}
 .search-box::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px}
@@ -53,7 +53,7 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 .cust-card .cn{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cust-card .cp{font-size:11px;color:var(--muted);margin-top:2px}
 .cust-card .ct{text-align:right;flex-shrink:0}
-.cust-card .ct .tn{font-size:20px;font-weight:900;color:var(--gold);line-height:1}
+.cust-card .ct .tn{font-size:20px;font-weight:900;color:var(--pink);line-height:1}
 .cust-card .ct .tl{font-size:9px;color:var(--muted)}
 .cust-card .ct .tn.zero{color:#555}
 .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
@@ -63,23 +63,23 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 .hist-item .hi-icon{font-size:28px;flex-shrink:0;width:40px;text-align:center}
 .hist-item .hi-body{flex:1;min-width:0}
 .hist-item .hi-name{font-size:14px;font-weight:700}
-.hist-item .hi-prize{font-size:13px;color:var(--gold);font-weight:600;margin-top:2px}
+.hist-item .hi-prize{font-size:13px;color:var(--pink);font-weight:600;margin-top:2px}
 .hist-item .hi-meta{font-size:11px;color:var(--muted);margin-top:2px}
 .hist-item .hi-time{text-align:right;flex-shrink:0;font-size:11px;color:var(--muted);line-height:1.5}
 .hist-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
-.stat-num{font-size:26px;font-weight:900;color:var(--gold)}
+.stat-num{font-size:26px;font-weight:900;color:var(--pink)}
 .stat-label{font-size:11px;color:var(--muted);margin-top:2px}
 /* ADMIN */
 .admin-section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
-.admin-section h3{font-size:14px;font-weight:800;margin-bottom:12px;color:var(--gold);display:flex;align-items:center;gap:6px}
+.admin-section h3{font-size:14px;font-weight:800;margin-bottom:12px;color:var(--pink);display:flex;align-items:center;gap:6px}
 .form-group{margin-bottom:10px}
 .form-group label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;font-weight:600}
 .form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px}
 .form-group textarea{resize:vertical;min-height:80px;font-family:monospace;font-size:11px}
 .btn{padding:11px 20px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
 .btn-primary{background:linear-gradient(135deg,var(--red),#a93226);color:white}
-.btn-gold{background:linear-gradient(135deg,var(--gold),#e67e22);color:#111}
+.btn-gold{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff}
 .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
 .btn-green{background:rgba(46,204,113,.15);border:1px solid rgba(46,204,113,.3);color:var(--green)}
 .btn-block{width:100%;justify-content:center;margin-bottom:8px}
@@ -89,15 +89,16 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 /* MODALS */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:flex-end;justify-content:center;padding:16px}
 .modal-overlay.show{display:flex}
-.modal-box{background:#1a1a40;border:1px solid var(--border);border-radius:20px 20px 16px 16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:24px 20px}
+.modal-box{background:#1e0f1a;border:1px solid var(--border);border-radius:20px 20px 16px 16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;padding:24px 20px}
 .modal-box.center{border-radius:20px;margin:auto}
 .modal-title{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px}
 .modal-close{margin-left:auto;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
 #result-modal .modal-box{text-align:center;padding:32px 24px}
 .result-icon{font-size:72px;margin-bottom:12px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
-.result-title{font-size:22px;font-weight:900;color:var(--gold);margin-bottom:6px}
+.result-title{font-size:22px;font-weight:900;color:var(--pink);margin-bottom:6px}
 .result-prize{font-size:18px;color:var(--text);margin-bottom:4px}
 .result-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+#res-prize-img-wrap{text-align:center;animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
 .result-video{width:100%;border-radius:14px;overflow:hidden;margin-bottom:16px;background:#000;display:none}
 .result-video video{width:100%;display:block;border-radius:14px}
 .btn-download{background:linear-gradient(135deg,#27ae60,#1e8449);color:white}
@@ -108,11 +109,12 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 .pin-display{font-size:36px;letter-spacing:12px;text-align:center;margin:16px 0;color:var(--gold);font-weight:900;min-height:48px}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
 .pin-key{background:var(--cardl);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:20px;font-weight:800;cursor:pointer;text-align:center;color:var(--text);transition:all .15s}
-.pin-key:active{background:var(--gold);color:#111}
+.pin-key:active{background:var(--pink);color:#fff}
 .pin-key.del{background:rgba(192,57,43,.2);color:var(--red)}
 /* POSTER */
-.poster-content{background:linear-gradient(135deg,#c0392b 0%,#8e44ad 60%,#2980b9 100%);border-radius:16px;padding:20px;color:white;text-align:center}
+.poster-content{background:linear-gradient(160deg,#be185d 0%,#9d174d 40%,#831843 100%);border-radius:16px;padding:20px;color:white;text-align:center}
 .poster-logo{font-size:32px;margin-bottom:4px}
+.poster-prize-box img{width:36px;height:36px;object-fit:cover;border-radius:6px;margin-bottom:3px}
 .poster-shop{font-size:18px;font-weight:900;letter-spacing:1px}
 .poster-prog{font-size:11px;opacity:.8;margin-top:2px}
 .poster-divider{background:rgba(255,255,255,.2);height:1px;margin:14px 0}
@@ -142,7 +144,7 @@ input:focus{outline:none;border-color:rgba(244,196,48,.4)}
 .step-num{background:var(--gold);color:#111;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;margin-right:8px;flex-shrink:0}
 pre{background:rgba(0,0,0,.4);border-radius:8px;padding:12px;font-size:11px;color:#a8ff78;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin-top:8px}
 #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:10px 20px;border-radius:30px;font-size:13px;font-weight:600;z-index:1000;display:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4)}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;display:inline-block;margin-left:6px;animation:pulse 2s infinite}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--pink);display:inline-block;margin-left:6px;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .page::-webkit-scrollbar{width:0}
 .modal-box::-webkit-scrollbar{width:4px}
@@ -205,8 +207,15 @@ firebase deploy</pre>
   <!-- PAGE: SPIN -->
   <div class="page active" id="page-spin">
     <div id="spin-header">
-      <h1 id="hdr-title">✨ QUAY SỐ TRÚNG THƯỞNG <span class="sync-dot" id="sync-dot"></span></h1>
-      <p id="hdr-sub">Quý I / 2027</p>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px">
+        <span style="font-size:28px;line-height:1">🐻</span>
+        <div style="text-align:left">
+          <div style="font-size:11px;font-weight:900;letter-spacing:2px;color:var(--pink);text-transform:uppercase;line-height:1">MOSA BABY</div>
+          <h1 id="hdr-title" style="font-size:13px;font-weight:900;letter-spacing:1px;color:#fff;text-transform:uppercase;line-height:1.3">✨ QUAY SỐ TRÚNG THƯỞNG <span class="sync-dot" id="sync-dot"></span></h1>
+        </div>
+        <span style="font-size:28px;line-height:1">🌸</span>
+      </div>
+      <p id="hdr-sub" style="font-size:11px;color:rgba(244,114,182,.8)">Quý I / 2027</p>
     </div>
     <div id="prizes-strip"></div>
     <div id="wheel-wrap">
@@ -345,16 +354,21 @@ Chị Thảo&#9;0398851286&#9;11519000"></textarea>
 
 <!-- MODAL: RESULT -->
 <div class="modal-overlay" id="result-modal" style="align-items:center">
-  <div class="modal-box center" style="max-width:340px">
-    <div class="result-icon" id="res-icon">🎉</div>
+  <div class="modal-box center" style="max-width:360px;padding:28px 20px">
+    <div style="position:relative;margin-bottom:8px">
+      <div id="res-prize-img-wrap" style="display:none;margin-bottom:12px">
+        <img id="res-prize-img" src="" style="width:120px;height:120px;object-fit:cover;border-radius:16px;border:3px solid var(--pink);box-shadow:0 0 20px rgba(236,72,153,.4)">
+      </div>
+      <div class="result-icon" id="res-icon">🎉</div>
+    </div>
+    <div style="font-size:11px;color:rgba(244,114,182,.7);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">🐻 MOSA BABY · Chúc mừng!</div>
     <div class="result-title" id="res-cust"></div>
     <div class="result-prize" id="res-prize"></div>
     <div class="result-sub" id="res-sub">Vui lòng đến quầy nhận thưởng</div>
     <div class="result-video" id="res-video-wrap">
       <video id="res-video" controls playsinline autoplay loop></video>
     </div>
-    <button class="btn btn-download btn-block" id="btn-download-clip" onclick="downloadClip()" style="display:none;margin-bottom:8px">📥 Tải clip quay số về máy</button>
-    <button class="btn btn-gold btn-block" onclick="closeResult()">🎁 Nhận thưởng</button>
+    <button class="btn btn-gold btn-block" onclick="closeResult()" style="margin-top:8px">🎁 Nhận thưởng</button>
   </div>
 </div>
 
@@ -438,11 +452,11 @@ const DEFAULT_SETTINGS = {
   spinDate: '', minSpend: 10000000, minInvoice: 3000000, pin: '1234'
 };
 const DEFAULT_PRIZES = [
-  {id:'p1',name:'Giải Đặc Biệt', emoji:'🎀',qty:1, remaining:1, prob:2,  color:'#c0392b'},
-  {id:'p2',name:'Voucher 500K',   emoji:'🛍️',qty:3, remaining:3, prob:8,  color:'#8e44ad'},
-  {id:'p3',name:'Son môi cao cấp',emoji:'💄',qty:5, remaining:5, prob:15, color:'#2980b9'},
-  {id:'p4',name:'Nước hoa mini',  emoji:'🌸',qty:10,remaining:10,prob:25, color:'#27ae60'},
-  {id:'p5',name:'Tất thời trang', emoji:'🧦',qty:30,remaining:30,prob:50, color:'#f39c12'},
+  {id:'p1',name:'Giải Đặc Biệt', emoji:'🎀',qty:1, remaining:1, prob:2,  color:'#be185d'},
+  {id:'p2',name:'Voucher 500K',   emoji:'🛍️',qty:3, remaining:3, prob:8,  color:'#9d174d'},
+  {id:'p3',name:'Son môi cao cấp',emoji:'💄',qty:5, remaining:5, prob:15, color:'#db2777'},
+  {id:'p4',name:'Nước hoa mini',  emoji:'🌸',qty:10,remaining:10,prob:25, color:'#ec4899'},
+  {id:'p5',name:'Tất thời trang', emoji:'🧦',qty:30,remaining:30,prob:50, color:'#f9a8d4'},
 ];
 const DEFAULT_CUSTOMERS = [
   {id:'c1',name:'chị MY',           phone:'0968995117',quarterTickets:1,usedQuarter:0,dayTickets:0},
@@ -616,12 +630,12 @@ function drawWheel() {
     startA = endA;
   });
   ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI);
-  ctx.strokeStyle='#f4c430'; ctx.lineWidth=4; ctx.stroke();
+  ctx.strokeStyle='#ec4899'; ctx.lineWidth=4; ctx.stroke();
   ctx.beginPath(); ctx.arc(cx,cy,22,0,2*Math.PI);
-  ctx.fillStyle='#f4c430'; ctx.fill();
+  ctx.fillStyle='#ec4899'; ctx.fill();
   ctx.font='bold 16px serif'; ctx.fillStyle='#111';
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('⭐',cx,cy);
+  ctx.fillText('🐻',cx,cy);
 }
 
 function spinToIndex(prizeIdx) {
@@ -756,13 +770,25 @@ window.doSpin = async function() {
 };
 
 function showResult(c, p, videoBlob) {
-  document.getElementById('res-icon').textContent = p.emoji || '🎁';
+  // Prize image
+  const imgWrap = document.getElementById('res-prize-img-wrap');
+  const imgEl   = document.getElementById('res-prize-img');
+  const iconEl  = document.getElementById('res-icon');
+  if (p.image) {
+    imgEl.src = p.image;
+    imgWrap.style.display = 'block';
+    iconEl.style.display = 'none';
+  } else {
+    imgWrap.style.display = 'none';
+    iconEl.style.display = 'block';
+    iconEl.textContent = p.emoji || '🎉';
+  }
   document.getElementById('res-cust').textContent = `🎉 ${c.name}`;
   document.getElementById('res-prize').textContent = p.name;
   
+  // Video clip
   const videoWrap = document.getElementById('res-video-wrap');
   const videoEl   = document.getElementById('res-video');
-  const dlBtn     = document.getElementById('btn-download-clip');
   
   if (videoBlob && videoBlob.size > 1000) {
     if (currentVideoBlob) URL.revokeObjectURL(currentVideoBlob._url);
@@ -771,10 +797,11 @@ function showResult(c, p, videoBlob) {
     currentVideoBlob = videoBlob;
     videoEl.src = url;
     videoWrap.style.display = 'block';
-    dlBtn.style.display = 'flex';
+    // Store blob keyed to latest history for download in history tab
+    window._latestClipBlob = videoBlob;
+    window._latestClipName = c.name;
   } else {
     videoWrap.style.display = 'none';
-    dlBtn.style.display = 'none';
   }
   openModal('result-modal');
 }
@@ -785,14 +812,17 @@ window.closeResult = function() {
   document.getElementById('confetti').innerHTML='';
   const videoEl = document.getElementById('res-video');
   videoEl.pause(); videoEl.src='';
+  // Re-render history to show download button for latest spin
+  renderHistory();
 };
 
 window.downloadClip = function() {
-  if (!currentVideoBlob) return;
+  const blob = window._latestClipBlob;
+  if (!blob || !blob._url) return;
   const a = document.createElement('a');
-  a.href = currentVideoBlob._url;
-  const name = document.getElementById('res-cust').textContent.replace('🎉 ','');
-  a.download = `quayso_${name}_${new Date().toLocaleDateString('vi').replace(/\//g,'-')}.webm`;
+  a.href = blob._url;
+  const name = window._latestClipName || 'quayso';
+  a.download = `clip_${name}_${new Date().toLocaleDateString('vi').replace(/\//g,'-')}.webm`;
   a.click();
 };
 
@@ -905,9 +935,12 @@ window.confirmDayTicket = async function() {
 // PRIZES STRIP
 // ============================================================
 function renderPrizesStrip() {
-  document.getElementById('prizes-strip').innerHTML = (S.prizes||[]).map(p =>
-    `<div class="prize-chip">${p.emoji||'🎁'} ${p.name}<span class="qty ${p.remaining===0?'empty':''}">${p.remaining}/${p.qty}</span></div>`
-  ).join('');
+  document.getElementById('prizes-strip').innerHTML = (S.prizes||[]).map(p => {
+    const icon = p.image
+      ? `<img src="${p.image}" style="width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:middle">`
+      : (p.emoji||'🎁');
+    return `<div class="prize-chip">${icon} ${p.name}<span class="qty ${p.remaining===0?'empty':''}">${p.remaining}/${p.qty}</span></div>`;
+  }).join('');
 }
 
 // ============================================================
@@ -924,7 +957,7 @@ function renderCustomers() {
     const tot = totalTickets(c);
     const qt  = Math.max(0,(c.quarterTickets||0)-(c.usedQuarter||0));
     return `<div class="cust-card" onclick="selectAndGoSpin('${c.id}')">
-      <div class="av" style="background:${tot>0?'rgba(244,196,48,.2)':'rgba(255,255,255,.05)'}">${c.name[0]?.toUpperCase()||'?'}</div>
+      <div class="av" style="background:${tot>0?'rgba(236,72,153,.2)':'rgba(255,255,255,.05)'}">${c.name[0]?.toUpperCase()||'?'}</div>
       <div class="ci"><div class="cn">${c.name}</div><div class="cp">Lượt quý: ${qt} · Lượt ngày: ${c.dayTickets||0}</div></div>
       <div class="ct"><div class="tn ${tot===0?'zero':''}">${tot}</div><div class="tl">lượt còn</div></div>
     </div>`;
@@ -945,19 +978,30 @@ function renderHistory() {
   const stats = document.getElementById('hist-stats');
   if (!list) return;
   const h = S.history || [];
+  const totalGifts = (S.prizes||[]).reduce((s,p) => s + (p.qty - p.remaining), 0);
   stats.innerHTML = `
     <div class="stat-card"><div class="stat-num">${h.length}</div><div class="stat-label">Tổng lượt quay</div></div>
-    <div class="stat-card"><div class="stat-num">${(S.customers||[]).filter(c=>totalTickets(c)>0).length}</div><div class="stat-label">KH còn lượt</div></div>`;
+    <div class="stat-card"><div class="stat-num">${(S.customers||[]).filter(c=>totalTickets(c)>0).length}</div><div class="stat-label">KH còn lượt</div></div>
+    <div class="stat-card"><div class="stat-num">${totalGifts}</div><div class="stat-label">Quà đã trao</div></div>
+    <div class="stat-card"><div class="stat-num">${(S.prizes||[]).reduce((s,p)=>s+p.remaining,0)}</div><div class="stat-label">Quà còn lại</div></div>`;
   if (!h.length) { list.innerHTML='<div class="empty-state"><div class="ei">🏆</div>Chưa có lịch sử quay số</div>'; return; }
-  list.innerHTML = h.map(item => {
+  const hasClip = !!(window._latestClipBlob && window._latestClipBlob._url);
+  list.innerHTML = h.map((item, idx) => {
     const dt = item.timestamp?.toDate ? item.timestamp.toDate() : new Date(item.timestamp||0);
     const time = dt.toLocaleTimeString('vi',{hour:'2-digit',minute:'2-digit'}) + '<br>' + dt.toLocaleDateString('vi');
-    return `<div class="hist-item">
-      <div class="hi-icon">${item.prizeEmoji||'🎁'}</div>
+    const isLatest = idx === 0 && hasClip;
+    // Check if prize has an image
+    const prize = (S.prizes||[]).find(p => p.id === item.prizeId);
+    const prizeThumb = prize?.image
+      ? `<img src="${prize.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--pink);flex-shrink:0">`
+      : `<div class="hi-icon">${item.prizeEmoji||'🎁'}</div>`;
+    return `<div class="hist-item" style="${isLatest?'border-color:rgba(236,72,153,.5);background:rgba(236,72,153,.05)':''}">
+      ${prizeThumb}
       <div class="hi-body">
         <div class="hi-name">${item.customerName}</div>
         <div class="hi-prize">${item.prizeName}</div>
-        <div class="hi-meta">${item.ticketType==='day'?'Lượt hóa đơn ngày':'Lượt quý'}</div>
+        <div class="hi-meta">${item.ticketType==='day'?'Lượt hóa đơn ngày':'Lượt quý'}${isLatest?' · <span style="color:var(--pink)">Vừa quay</span>':''}</div>
+        ${isLatest?`<button onclick="downloadClip()" style="margin-top:6px;background:linear-gradient(135deg,#ec4899,#be185d);border:none;color:white;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px">📥 Tải clip quay số</button>`:''}
       </div>
       <div class="hi-time">${time}</div>
     </div>`;
@@ -1000,6 +1044,8 @@ function applySettings() {
   if (hdr) hdr.innerHTML = `✨ QUAY SỐ TRÚNG THƯỞNG <span class="sync-dot" id="sync-dot"></span>`;
   const sub = document.getElementById('hdr-sub');
   if (sub) sub.textContent = s.programName || '';
+  const shopTitleEls = document.querySelectorAll('.shop-name-display');
+  shopTitleEls.forEach(el => el.textContent = s.shopName || 'MOSA BABY');
 }
 
 function renderPrizeRows() {
@@ -1013,7 +1059,7 @@ function renderPrizeRows() {
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
         ${thumb}
         <div style="flex:1;min-width:0">
-          <div style="font-weight:700;color:var(--gold)">${p.name||'Quà tặng'}</div>
+          <div style="font-weight:700;color:var(--pink)">${p.name||'Quà tặng'}</div>
           <div style="font-size:11px;color:var(--muted)">SL ban đầu: ${p.qty} · Còn lại: ${p.remaining} · Tỷ lệ: ${p.prob}%</div>
         </div>
         <button onclick="removePrize(${i})" style="background:rgba(192,57,43,.2);border:none;color:#e74c3c;padding:6px 10px;border-radius:8px;cursor:pointer;flex-shrink:0" title="Xóa quà này">×</button>
@@ -1163,7 +1209,9 @@ window.showPoster = function() {
   const winners = h.slice(0,8);
   const prizesGrid = (S.prizes||[]).map(p=>`
     <div class="poster-prize-box">
-      <div class="pp-icon">${p.emoji||'🎁'}</div>
+      ${p.image
+        ? `<img src="${p.image}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;margin-bottom:3px">`
+        : `<div class="pp-icon">${p.emoji||'🎁'}</div>`}
       <div class="pp-name">${p.name}</div>
       <div class="pp-left">Còn: ${p.remaining}/${p.qty}</div>
     </div>`).join('');
@@ -1173,9 +1221,10 @@ window.showPoster = function() {
   }).join('') : '<div style="text-align:center;opacity:.6;padding:10px;font-size:12px">Chưa có người trúng thưởng</div>';
   document.getElementById('poster-content').innerHTML = `
     <div class="poster-content">
-      <div class="poster-logo">🎊</div>
-      <div class="poster-shop">${S.settings.shopName||'Shop Thời Trang'}</div>
-      <div class="poster-prog">✨ ${S.settings.programName||''} ✨</div>
+      <div class="poster-logo">🐻</div>
+      <div style="font-size:10px;letter-spacing:2px;opacity:.7;text-transform:uppercase;margin-bottom:2px">MOSA BABY</div>
+      <div class="poster-shop">${S.settings.shopName||'Shop Mẹ và Bé'}</div>
+      <div class="poster-prog">🌸 ${S.settings.programName||''} 🌸</div>
       <div class="poster-divider"></div>
       ${winners.length?`<div class="poster-winners"><h4>🏆 Danh sách trúng thưởng</h4>${winnerRows}</div>`:''}
       <div class="poster-fund-title">🎁 Quỹ quà hiện tại</div>
