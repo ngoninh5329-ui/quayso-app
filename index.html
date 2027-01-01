@@ -26,12 +26,12 @@ html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-seri
 .sb-mascot{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
 .sb-mascot img{width:140px;object-fit:contain;margin-bottom:0px;drop-shadow:none}
 /* spin page columns */
-#page-spin.active{flex-direction:row}
-#wheel-col{width:320px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px;border-right:1.5px solid var(--border);background:linear-gradient(160deg,#fff0f6 0%,#fde8f2 100%)}
-#info-col{flex:1;display:flex;flex-direction:column;padding:20px 24px;gap:12px;overflow-y:auto}
+#page-spin.active{flex-direction:row;justify-content:center;align-items:stretch;overflow-y:auto}
+#wheel-col{width:340px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;gap:14px;border-right:1.5px solid var(--border);background:linear-gradient(160deg,#fff0f6 0%,#fde8f2 100%)}
+#info-col{width:480px;flex-shrink:0;display:flex;flex-direction:column;padding:24px 28px;gap:14px;overflow-y:auto}
 .spin-page-title{font-size:13px;font-weight:900;color:var(--rose);display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1.5px solid var(--border);text-transform:uppercase;letter-spacing:.5px}
-#spin-prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.spin-prize-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 1px 4px var(--shadow)}
+#spin-prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spin-prize-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px var(--shadow);transition:transform .2s}.spin-prize-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(236,72,153,.12)}
 .spc-icon{font-size:20px;flex-shrink:0}
 .spc-img{width:32px;height:32px;object-fit:cover;border-radius:8px;flex-shrink:0;border:2px solid var(--border)}
 .spc-info{}
@@ -53,7 +53,7 @@ html,body{height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-seri
 #cust-meta{font-size:12px;color:var(--muted);margin-top:2px}
 #cust-tickets{margin-top:8px;display:flex;gap:8px}
 .ticket-pill{flex:1;background:linear-gradient(135deg,rgba(236,72,153,.1),rgba(190,24,93,.05));border:1px solid rgba(236,72,153,.25);border-radius:10px;padding:7px;text-align:center;box-shadow:0 1px 3px rgba(236,72,153,.1)}
-.ticket-pill .t-num{font-size:22px;font-weight:900;color:var(--pink);line-height:1}
+.ticket-pill .t-num{font-size:26px;font-weight:900;color:var(--pink);line-height:1}
 .ticket-pill .t-label{font-size:9px;color:var(--muted);margin-top:1px}
 #spin-btns{display:flex;gap:8px}
 /* CUSTOMERS */
@@ -243,7 +243,7 @@ firebase deploy</pre>
     <div id="wheel-col">
       <div id="wheel-outer">
         <div id="wheel-ptr"></div>
-        <canvas id="wheel-canvas" width="260" height="260"></canvas>
+        <canvas id="wheel-canvas" width="280" height="280"></canvas>
       </div>
       <div id="spin-btns">
         <button class="btn btn-outline" id="btn-pick-cust" onclick="openPickCustomer()">👤 Chọn KH</button>
@@ -966,9 +966,13 @@ function renderPrizesStrip() {
     const icon = p.image
       ? `<img src="${p.image}" style="width:18px;height:18px;object-fit:cover;border-radius:4px;vertical-align:middle">`
       : (p.emoji||'🎁');
-    return `<div class="prize-chip">${icon} ${p.name}<span class="qty ${p.remaining===0?'empty':''}">${p.remaining}/${p.qty}</span></div>`;
+    // Only show name on public view (no qty)
+    const empty = p.remaining === 0;
+    return `<div class="prize-chip" style="${empty?'opacity:.45':''}">
+      ${icon} ${p.name}${empty?'<span class="qty empty">Hết</span>':''}
+    </div>`;
   }).join('');
-  // Also render prize grid in info col
+  // Prize grid in info col — ẩn số lượng
   const grid = document.getElementById('spin-prize-grid');
   if (!grid) return;
   grid.innerHTML = (S.prizes||[]).map(p => {
@@ -976,11 +980,13 @@ function renderPrizesStrip() {
       ? `<img class="spc-img" src="${p.image}" alt="">`
       : `<span class="spc-icon">${p.emoji||'🎁'}</span>`;
     const empty = p.remaining === 0;
-    return `<div class="spin-prize-card" style="${empty?'opacity:.5':''}">
+    return `<div class="spin-prize-card" style="${empty?'opacity:.4;filter:grayscale(.5)':''}">
       ${iconHtml}
       <div class="spc-info">
         <div class="spc-name">${p.name}</div>
-        <div class="spc-remain">${empty?'Hết quà':'Còn: '+p.remaining+'/'+p.qty}</div>
+        <div class="spc-remain" style="color:${empty?'#9ca3af':'var(--rose)'}">
+          ${empty?'Đã trao hết':'🎀 Giải thưởng'}
+        </div>
       </div>
     </div>`;
   }).join('');
