@@ -936,15 +936,6 @@ window.closeResult = function() {
   // clip removed
 };
 
-window.downloadClip = function() {
-  const blob = window._latestClipBlob;
-  if (!blob || !blob._url) return;
-  const a = document.createElement('a');
-  a.href = blob._url;
-  const name = window._latestClipName || 'quayso';
-  a.download = `clip_${name}_${new Date().toLocaleDateString('vi').replace(/\//g,'-')}.webm`;
-  a.click();
-};
 
 function startSpinRecording(canvas) {
   try {
